@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Clock with Weather</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #000;
+      color: #0f0;
+      font-family: 'Courier New', monospace;
+      text-align: center;
+    }
+    .clock {
+      font-size: 4em;
+      letter-spacing: 3px;
+      padding: 20px 40px;
+      border: 3px solid #0f0;
+      border-radius: 15px;
+      box-shadow: 0 0 20px #0f0;
+      margin-bottom: 20px;
+    }
+    .weather {
+      font-size: 1.5em;
+      border: 2px solid #0f0;
+      padding: 10px 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px #0f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="clock" id="clock">00:00:00</div>
+  <div class="weather" id="weather">Loading weather...</div>
+
+  <script>
+    // --- Clock Function ---
+    function updateClock() {
+      const now = new Date();
+      let h = String(now.getHours()).padStart(2, '0');
+      let m = String(now.getMinutes()).padStart(2, '0');
+      let s = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById("clock").textContent = `${h}:${m}:${s}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // --- Weather Function ---
+    async function getWeather(city = "Chennai") {
+      const apiKey = "YOUR_API_KEY"; // replace with your OpenWeather API key
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.cod === 200) {
+          const temp = data.main.temp;
+          const desc = data.weather[0].description;
+          document.getElementById("weather").textContent =
+            `🌡 ${temp}°C | ${desc.toUpperCase()} in ${city}`;
+        } else {
+          document.getElementById("weather").textContent = "Weather not found.";
+        }
+      } catch (error) {
+        document.getElementById("weather").textContent = "Error fetching weather.";
+      }
+    }
+
+    // Call weather function
+    getWeather();
+  </script>
+</body>
+</html>
